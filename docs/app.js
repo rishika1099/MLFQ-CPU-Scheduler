@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id)
 const colors = ['#66e1ff','#ff91bb','#ffda68','#b399ff','#64ffbc','#ff9869','#99aaff','#cbf576','#fdaaff','#79bfff']
-const demo = [['A',0,10,5],['B',3,8,3],['C',6,3,1],['D',7,4,4],['E',8,3,2]]
+const demo = [['A',0,10,5],['B',3,8,3],['C',6,3,1],['D',7,4,4],['E',8,3,2],['F',9,4,3],['G',10,2,5]]
 const workloads = {'Arcade demo': demo, ...presets}
 for (const name of Object.keys(presets)) $('caseList').add(new Option(name,name))
 
