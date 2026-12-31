@@ -15,6 +15,8 @@
   <button id="edit">✎ Edit processes</button>
   <span id="quantum"></span>
 </nav>
+<div class="dashboard">
+<div class="simulation">
 <section>
   <div class="row"><h2>CPU Timeline</h2><output id="clock"></output></div>
   <div id="track"></div>
@@ -32,14 +34,20 @@
     <div><h2>Level 2 <small>Round robin</small></h2><div class="lane" id="low"></div></div>
   </section>
 </div>
-<section>
-  <div class="row"><h2>Processes</h2><span id="score"></span></div>
+</div>
+<section class="times">
+  <div class="row"><h2>Process times</h2><span id="score"></span></div>
   <div class="scroll"><table>
-    <thead><tr><th>Process<th>Status<th>Arrival<th>Burst<th>Priority<th>Completion<th>Turnaround<th>Waiting</thead>
+    <thead><tr><th>Process<th>Status<th>AT<th>BT<th>Pri<th>Left<th>CT<th>TAT<th>WT</thead>
     <tbody id="results"></tbody>
   </table></div>
   <p id="averages"></p>
+  <div class="key">
+    <span><b>AT</b> Arrival</span><span><b>BT</b> Burst</span><span><b>Pri</b> Priority</span>
+    <span><b>CT</b> Completion</span><span><b>TAT</b> Turnaround</span><span><b>WT</b> Waiting</span>
+  </div>
 </section>
+</div>
 <footer>Lower numbers mean higher priority. Level 2 always finishes its slice.</footer>
 </main>
 <dialog>

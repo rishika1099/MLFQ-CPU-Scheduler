@@ -70,7 +70,8 @@ function start(data, q = 4, at = 0) {
     const position = b.start/sim.time*px
     const tick = position-last > 40 && px-position > 38
     if (tick) last = position
-    el.innerHTML = '<span>' + (width*px > name.length*9 ? name : '') + '</span>' +
+    const label = width*px > name.length*9 ? name : name.split('.')[0]
+    el.innerHTML = '<span>' + (width*px > label.length*9 ? label : '') + '</span>' +
       (tick ? '<i>'+b.start+'</i>' : '')
     track.append(el)
     b.el = el
@@ -101,7 +102,7 @@ function render(t, animate = true) {
     b.el.style.setProperty('--fill',fraction*100+'%')
     b.el.style.color = fraction >= .5 ? '#101027' : 'white'
   }
-  $('why').textContent = s?.reason ?? 'All processes finished. Check the final times below.'
+  $('why').textContent = s?.reason ?? 'All processes finished. Final times are in the table.'
   $('chip').innerHTML = face(colors[cpu?.id] ?? '#9995af', true)
   $('running').innerHTML = cpu ? token(cpu) + '<br>' + (s.left-now+s.start)+' left · L'+s.level : done ? 'Done!' : 'Idle'
   $('high').innerHTML = high.map(token).join('') || 'Empty'
@@ -113,11 +114,19 @@ function render(t, animate = true) {
     el.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px)`},{transform:'none'}],{duration:260,easing:'ease-out'})
   })
   $('score').textContent = finished.length + '/' + rows.length + ' complete'
+  // Recompute from the timeline so seeking backwards also restores live times.
+  const used = sim.jobs.map(() => 0)
+  for (const segment of sim.segments) {
+    if (segment.start >= now) break
+    if (segment.id != null) used[segment.id] += Math.min(now, segment.end) - segment.start
+  }
   $('results').innerHTML = sim.jobs.map(p => {
     const complete = finished.includes(p)
     const state = complete ? 'Done' : p === cpu ? 'Running' : low.includes(p.id) ? 'Level 2' : now < p.arrival ? 'Pending' : 'Level 1'
-    const values = [token(p),state,p.arrival,p.burst,p.priority,...(complete ? [p.completion,p.turn,p.wait] : ['·','·','·'])]
-    return '<tr>'+values.map(v => '<td>'+v+'</td>').join('')+'</tr>'
+    const elapsed = Math.min(now,p.completion) - p.arrival
+    const values = [token(p),state,p.arrival,p.burst,p.priority,p.burst-used[p.id],
+      complete ? p.completion : '·', complete ? p.turn : '·', elapsed < 0 ? '·' : elapsed-used[p.id]]
+    return '<tr' + (p === cpu ? ' class="active"' : '') + '>'+values.map(v => '<td>'+v+'</td>').join('')+'</tr>'
   }).join('')
   $('averages').textContent = done ? `Average turnaround = ${sim.turnaround} · Average waiting = ${sim.waiting}` : ''
 }
