@@ -1,6 +1,6 @@
 # MLFQ CPU Scheduler
 
-A C simulation of a simplified two-level feedback queue CPU scheduler, written as a group project for an Operating Systems course. The assignment looked at how Windows NT uses preemptive, priority-based scheduling.
+A C simulation of a simplified two-level feedback queue CPU scheduler, written as a group project for an Operating Systems course at VIT Vellore (Vellore Institute of Technology). The assignment looked at how Windows NT uses preemptive, priority-based scheduling.
 
 ## How it works
 
