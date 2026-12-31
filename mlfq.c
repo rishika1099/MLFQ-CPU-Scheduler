@@ -1,213 +1,213 @@
-//process[i].processed=0 - in level 1  implements preemption with priority
-//process[i].processed=1 - in level 2  implements round robin
-//process[i].processed=2 - in completed
+// Two-level feedback queue CPU scheduler simulation.
+//
+// Level 1: preemptive priority (lower number = higher priority)
+// Level 2: round robin for processes preempted in level 1. Runs only when no
+//          process is ready in level 1, and a time slice is never cut short.
 
-#include<stdio.h>
-#include<stdlib.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-int front=-1,rear=-1,queue[1000];
+#define MAX_PROCESSES 1000
+#define TIME_QUANTUM 4
+#define NONE -1
 
-struct processes
+enum state { LEVEL1, LEVEL2, COMPLETED };
+
+struct process
 {
-    int arrival,burst,left_burst,priority,completion,processed,turn,waiting,pid;
+    int arrival, burst, left_burst, priority, pid;
+    long long completion, turn, waiting;
+    enum state state;
     char name[1000];
 };
 
-//adding element to queue
-void addToQueue(int i)
-{
-    if(rear==100)
-        printf("OVERFLOW");
-    rear++;
-    queue[rear]=i;
-    if(front==-1)
-        front=0;
-}
+static struct process process[MAX_PROCESSES];
 
-//deleting element from queue
-int deleteFromQueue()
-{
-    if(front==-1)
-        return 0;
-    int tempo=queue[front];
-    if(front==rear)
-        front=rear=-1;
-    else
-        front++;
-    return tempo;
-}
+// Circular queue. A process is in it at most once, so it can never hold more
+// than MAX_PROCESSES entries.
+static int queue[MAX_PROCESSES];
+static int front = 0, count = 0;
 
-//checking whether element is already in queue or not
-int isInQueue(int i)
+static void addToQueue(int i)
 {
-    int m;
-    for(m=front;m<=rear;m++)
+    if (count == MAX_PROCESSES)
     {
-        if(queue[m]==i)
-            return 1;
+        fprintf(stderr, "Queue overflow\n");
+        exit(1);
     }
-    return 0;
+    queue[(front + count) % MAX_PROCESSES] = i;
+    count++;
 }
 
-//function for displaying result
-void display(struct processes process[],int no_p,float avgw,float avgt)
+// Returns NONE when the queue is empty, which is never a valid process index.
+static int deleteFromQueue(void)
 {
-    int i;
-    printf("\nProcess name\t\tPid\t\tArrival time\t\tBurst time\t\tCompletion time\t\tTurn Around time\t\tWaiting time");
-    for(i=0;i<no_p;i++)
+    if (count == 0)
+        return NONE;
+    int i = queue[front];
+    front = (front + 1) % MAX_PROCESSES;
+    count--;
+    return i;
+}
+
+// Highest priority process that has arrived and is still in level 1.
+// The running process keeps the CPU on a tie; otherwise the first entered wins.
+static int pickLevel1(int no_p, long long time, int current)
+{
+    int best = current;
+    for (int i = 0; i < no_p; i++)
     {
-        printf("\n%s\t\t\t%d\t\t%d\t\t\t%d\t\t\t%d\t\t\t%d\t\t\t\t%d",process[i].name,process[i].pid,process[i].arrival,
-        process[i].burst,process[i].completion,process[i].turn,process[i].waiting);
+        if (process[i].state != LEVEL1 || process[i].arrival > time)
+            continue;
+        if (best == NONE || process[i].priority < process[best].priority)
+            best = i;
     }
-    printf("\n\nAverage Waiting Time : %.2f",avgw);
-    printf("\nAverage Turn Around Time : %.2f",avgt);
+    return best;
 }
 
-void sortByPriority(struct processes process[],int no_p)
+// Earliest arrival later than time, or NONE if everything has arrived.
+static long long nextArrival(int no_p, long long time)
 {
-    int i,j;
-    struct processes temp;
-    for(i=0;i<no_p-1;i++)
+    long long next = NONE;
+    for (int i = 0; i < no_p; i++)
     {
-        for(j=0;j<no_p-i-1;j++)
+        if (process[i].arrival > time && (next == NONE || process[i].arrival < next))
+            next = process[i].arrival;
+    }
+    return next;
+}
+
+static void complete(int i, long long time)
+{
+    process[i].completion = time;
+    process[i].turn = time - process[i].arrival;
+    process[i].waiting = process[i].turn - process[i].burst;
+    process[i].state = COMPLETED;
+}
+
+static void run(int no_p)
+{
+    long long time = 0;
+    int current = NONE; // process running in level 1
+    int completed = 0;
+
+    while (completed < no_p)
+    {
+        int next = pickLevel1(no_p, time, current);
+        long long arrival = nextArrival(no_p, time);
+
+        if (next != NONE)
         {
-            if(process[j].priority > process[j+1].priority)
+            if (current != NONE && next != current)
             {
-                temp=process[j];
-                process[j] = process[j+1];
-                process[j+1] = temp;
+                process[current].state = LEVEL2;
+                addToQueue(current);
+            }
+            current = next;
+
+            // run until it finishes or a new arrival might preempt it
+            long long slice = process[current].left_burst;
+            if (arrival != NONE && arrival - time < slice)
+                slice = arrival - time;
+            time += slice;
+            process[current].left_burst -= (int)slice;
+            if (process[current].left_burst == 0)
+            {
+                complete(current, time);
+                completed++;
+                current = NONE;
             }
         }
-    }
-}
-
-//main part of program: executes preemption with priority and round robin
-void run(struct processes process[],int no_p,int total_burst,int tq)
-{
-    int time=0,max=999,i,j,z,flag=1;
-    process[max].priority=999,process[max].left_burst=999;
-    for(time=process[0].arrival;time<total_burst;time++)
-    {
-        for(i=0;i<no_p;i++)
+        else if (count > 0)
         {
-            if(process[i].arrival<=time && process[i].processed==0 && process[i].priority<process[max].priority)
+            int i = deleteFromQueue();
+            int slice = process[i].left_burst < TIME_QUANTUM ? process[i].left_burst : TIME_QUANTUM;
+            time += slice;
+            process[i].left_burst -= slice;
+            if (process[i].left_burst == 0)
             {
-                if(max!=999 && (process[max].left_burst!=process[max].burst))
-                {
-                    process[max].processed=1;
-                    addToQueue(max);
-                }
-                max=i;
+                complete(i, time);
+                completed++;
             }
-        }
-
-        process[max].left_burst-=1;
-        if(process[max].left_burst==0)
-        {
-            process[max].completion=time+1;
-            process[max].processed=2;
-            max=999;
-        }
-
-        //finding if level1 is empty and if not empty the process arrival time is greater than time or not
-        for(i=0;i<no_p;i++)
-        {
-            if(process[0].arrival<=time && process[i].processed==0)
-                flag=0;
-        }
-
-        if(flag==1)
-        {
-            //deleting first element from queue
-            z=deleteFromQueue();
-            //if left_burst time of process is less than or equal to time quantum
-            if(process[z].left_burst<=tq)
-            {
-                time+=(process[z].left_burst);
-                process[z].left_burst=0;
-                process[z].completion=time+1;
-                process[z].processed=2;
-                //adding the processes to queue which have come while scheduling
-                for(j=0;j<no_p;j++)
-                {
-                    if(process[j].arrival<=time && process[j].processed==1 && isInQueue(j)!=1)
-                        addToQueue(j);
-                }
-            }
-            //if left_burst time of process is greater than time quantum
             else
-            {
-                time+=(tq-1);
-                process[z].left_burst-=tq;
-                //adding the processes to queue which have come while scheduling
-                for(j=0;j<no_p;j++)
-                {
-                    if(process[j].arrival<=time && process[j].processed==1 && z!=j && isInQueue(j)!=1)
-                        addToQueue(j);
-                }
-                //adding the processes to queue which is not completed
-                addToQueue(z);
-            }
+                addToQueue(i);
         }
-        flag=1;
+        else
+            time = arrival; // CPU is idle: jump to the next arrival
     }
-    //calculating waiting and turn around
-    float avgw=0,avgt=0;
-    for(i=0;i<no_p;i++)
-    {
-        process[i].turn=(process[i].completion-process[i].arrival);
-        process[i].waiting=(process[i].turn-process[i].burst);
-        avgw+=process[i].waiting;
-        avgt+=process[i].turn;
-    }
-    avgw=avgw/no_p;
-    avgt=avgt/no_p;
-    sortByPriority(process,no_p);
-    display(process,no_p,avgw,avgt);
 }
 
-//sorting on basis of arrival time
-/*void sortByArrival(struct processes process[],int no_p)
+static void sortByPriority(int no_p)
 {
-    int i,j;
-    struct processes temp;
-    for(i=0;i<no_p-1;i++)
+    for (int i = 0; i < no_p - 1; i++)
     {
-        for(j=0;j<no_p-i-1;j++)
+        for (int j = 0; j < no_p - i - 1; j++)
         {
-            if(process[j].arrival > process[j+1].arrival)
+            if (process[j].priority > process[j + 1].priority)
             {
-                temp=process[j];
-                process[j] = process[j+1];
-                process[j+1] = temp;
+                struct process temp = process[j];
+                process[j] = process[j + 1];
+                process[j + 1] = temp;
             }
         }
     }
-}*/
+}
 
-int main()
+static void display(int no_p)
+{
+    double avgw = 0, avgt = 0;
+    printf("\nProcess name\t\tPid\t\tArrival time\t\tBurst time\t\tCompletion time\t\tTurn Around time\t\tWaiting time");
+    for (int i = 0; i < no_p; i++)
+    {
+        printf("\n%s\t\t\t%d\t\t%d\t\t\t%d\t\t\t%lld\t\t\t%lld\t\t\t\t%lld", process[i].name, process[i].pid,
+               process[i].arrival, process[i].burst, process[i].completion, process[i].turn, process[i].waiting);
+        avgw += process[i].waiting;
+        avgt += process[i].turn;
+    }
+    printf("\n\nAverage Waiting Time : %.2f", avgw / no_p);
+    printf("\nAverage Turn Around Time : %.2f\n", avgt / no_p);
+}
+
+static int readInt(const char *prompt, int min, const char *error)
+{
+    int value;
+    printf("%s", prompt);
+    if (scanf("%d", &value) != 1 || value < min)
+    {
+        fprintf(stderr, "\n%s\n", error);
+        exit(1);
+    }
+    return value;
+}
+
+int main(void)
 {
     printf("\n--------Multilevel Feedback Queue Scheduling Algorithm--------\n");
-    int no_p,i,total_burst=0,tq=0;
-    printf("\nEnter no. of processes : ");
-    scanf("%d",&no_p);
+    int no_p = readInt("\nEnter no. of processes : ", 1, "Number of processes must be at least 1.");
+    if (no_p > MAX_PROCESSES)
+    {
+        fprintf(stderr, "\nAt most %d processes are supported.\n", MAX_PROCESSES);
+        return 1;
+    }
 
-    struct processes process[1000];
-    for(i=0;i<no_p;i++)
+    for (int i = 0; i < no_p; i++)
     {
         printf("\nEnter the process name : ");
-        scanf("%s",&process[i].name);
-        printf("\nEnter arrival time : ");
-        scanf("%d",&process[i].arrival);
-        printf("Enter burst time : ");
-        scanf("%d",&process[i].burst);
-        process[i].left_burst=process[i].burst;
-        total_burst+=process[i].burst;
-        printf("Enter priority : ");
-        scanf("%d",&process[i].priority);
-        process[i].processed=0;
-        process[i].pid=rand();
+        if (scanf("%999s", process[i].name) != 1)
+        {
+            fprintf(stderr, "\nMissing process name.\n");
+            return 1;
+        }
+        process[i].arrival = readInt("\nEnter arrival time : ", 0, "Arrival time must be a whole number, 0 or more.");
+        process[i].burst = readInt("Enter burst time : ", 1, "Burst time must be a whole number, 1 or more.");
+        process[i].priority = readInt("Enter priority : ", -2147483647 - 1, "Priority must be a whole number.");
+        process[i].left_burst = process[i].burst;
+        process[i].state = LEVEL1;
+        process[i].pid = rand();
     }
-    tq=4;
-    run(process,no_p,total_burst,tq);
+
+    run(no_p);
+    sortByPriority(no_p);
+    display(no_p);
+    return 0;
 }
