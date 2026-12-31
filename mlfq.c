@@ -156,10 +156,11 @@ static void sortByPriority(int no_p)
 static void display(int no_p)
 {
     double avgw = 0, avgt = 0;
-    printf("\nProcess name\t\tPid\t\tArrival time\t\tBurst time\t\tCompletion time\t\tTurn Around time\t\tWaiting time");
+    printf("\n%-14s  %-10s  %12s  %10s  %15s  %16s  %12s", "Process name", "Pid", "Arrival time", "Burst time",
+           "Completion time", "Turn Around time", "Waiting time");
     for (int i = 0; i < no_p; i++)
     {
-        printf("\n%s\t\t\t%d\t\t%d\t\t\t%d\t\t\t%lld\t\t\t%lld\t\t\t\t%lld", process[i].name, process[i].pid,
+        printf("\n%-14s  %-10d  %12d  %10d  %15lld  %16lld  %12lld", process[i].name, process[i].pid,
                process[i].arrival, process[i].burst, process[i].completion, process[i].turn, process[i].waiting);
         avgw += process[i].waiting;
         avgt += process[i].turn;
