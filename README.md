@@ -1,5 +1,7 @@
 # MLFQ CPU Scheduler
 
+[**▶ Play the animated scheduler demo**](https://rishika1099.github.io/MLFQ-CPU-Scheduler/)
+
 A C simulation of a simplified two-level feedback queue CPU scheduler, written as a group project for an Operating Systems course at VIT Vellore (Vellore Institute of Technology). The assignment looked at how Windows NT uses preemptive, priority-based scheduling.
 
 ## What is MLFQ?
@@ -60,6 +62,14 @@ cc -o mlfq mlfq.c
 ```
 
 Each process is entered as name, arrival time, burst time and priority. Processes can be entered in any order.
+
+## Pixel visualiser
+
+Open [the demo](https://rishika1099.github.io/MLFQ-CPU-Scheduler/) or open `docs/index.html` locally. No build or install is needed. Press **Reset** to start at zero, then **Step** to time 3 to see B preempt A. Dim blocks preview future CPU slices. Drag the slider to revisit any decision.
+
+Try any of the nine test cases or edit up to ten processes and the level 2 quantum. The C program uses a fixed quantum of 4.
+
+The browser runs a JavaScript version of the scheduler. Run `node test-visualiser.js` to compare it with the same expected results used by `./run_tests.sh`. After changing a test input, run `node test-visualiser.js --generate` to refresh the offline presets.
 
 ## Results
 

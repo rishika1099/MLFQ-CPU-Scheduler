@@ -1,0 +1,59 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#64ffbc;--line:#484577;--muted:#b4b3d5;--gold:#ffdb70}
+body{margin:0;background:#101026 linear-gradient(#28264366 1px,transparent 1px) 0 0/32px 32px;background-image:linear-gradient(#28264366 1px,transparent 1px),linear-gradient(90deg,#28264366 1px,transparent 1px);color:#f3efff;font:15px/1.45 'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+main{width:min(1040px,93%);margin:40px auto}
+header,nav,.row,.controls,.lane{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+h1{margin:0;width:min(600px,65vw);filter:drop-shadow(0 4px #493f86)}
+svg{display:block;width:100%}
+p,small,footer,#score{color:var(--muted)}
+header p{margin:12px 0 0;letter-spacing:1px}
+a{color:var(--mint);text-decoration:none}
+nav{margin:28px 0 18px;flex-wrap:wrap}
+#quantum,#speed{margin-left:auto}
+#quantum,output{color:var(--gold);font-weight:bold}
+section,dialog{background:#1c1b39;border:2px solid var(--line);box-shadow:4px 4px #08081b,inset 0 3px #27264a;padding:20px 24px}
+h2{font-size:16px;text-transform:uppercase;letter-spacing:1.5px;margin:0}
+h2:before{content:'▸ ';color:var(--mint)}
+small{font-weight:400;text-transform:none;letter-spacing:0;margin-left:10px}
+button,select,input{font:inherit;border:2px solid #5c588d;background:#312f59;color:inherit;padding:8px 13px;min-width:0;border-radius:0}
+button,select{cursor:pointer;box-shadow:0 3px #09081b;font-weight:bold}
+button:hover,select:hover{border-color:var(--mint)}
+button:active{transform:translateY(2px)}
+#play,#apply{background:var(--mint);border-color:#9affd6;color:#11132b;box-shadow:0 3px #259772;min-width:108px}
+#track{display:flex;height:58px;margin:22px 0 0;background:#101027;position:relative}
+.block{position:relative;display:grid;place-items:center;min-width:0;color:#101027;font-weight:bold;background:linear-gradient(to right,var(--c) var(--fill),transparent var(--fill)),color-mix(in srgb,var(--c) 25%,#101027);box-shadow:inset -2px 0 #101027}
+.block span{overflow:hidden;max-width:100%;white-space:nowrap}
+.block i{position:absolute;left:0;bottom:-21px;color:var(--muted);font:12px monospace}
+#track:after{content:attr(data-end);position:absolute;right:0;bottom:-21px;color:var(--muted);font-size:12px}
+#seek{width:100%;accent-color:var(--mint);cursor:pointer;margin:27px 0 14px;padding:0}
+#why{background:#12122c;border-left:4px solid var(--gold);padding:12px;margin-top:20px;line-height:1.6}
+#why:before{content:'> ';color:var(--gold)}
+.machine{display:grid;grid-template-columns:24% 1fr;gap:18px;margin:18px 0}
+#cpu{display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;overflow-wrap:anywhere}
+#chip{width:80px;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#queues{display:grid;gap:12px;min-width:0}
+.lane{margin-top:8px;min-height:44px;background:#11112b;padding:6px 10px;flex-wrap:wrap;gap:8px;color:var(--muted)}
+.token{display:inline-flex;align-items:center;gap:8px;font-weight:bold;color:var(--c)}
+.token svg{width:28px}
+.lane .token{padding-right:10px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap;margin-top:12px}
+td,th{padding:9px 8px;border-bottom:1px solid #353459}
+th{color:var(--muted);font-weight:normal}
+:is(td,th):nth-child(-n+2){text-align:left}
+#averages:empty,#error:empty{display:none}
+footer{text-align:center;font-size:13px;margin:24px auto}
+dialog{width:min(560px,96%);max-height:90vh}
+dialog::backdrop{background:#08081bcd}
+.fields{display:grid;grid-template-columns:1.3fr repeat(3,1fr) 36px;gap:6px;margin:10px 0}
+.fields input,.fields button{padding:6px}
+#error{color:#ff98aa}
+form .row{margin-top:20px}
+@media(max-width:700px){
+body{font-size:13px}main{margin:22px auto}section,dialog{padding:14px 10px}header{align-items:start}header p{letter-spacing:0}a{font-size:10px;white-space:nowrap}header{gap:4px}h1{width:62vw}h2{font-size:13px}small{display:block;margin:0}button,select{padding:8px 6px}nav,.controls{gap:6px}#play{min-width:76px}#caseList{max-width:50%}.machine{gap:8px;grid-template-columns:29% 1fr}#chip{width:56px}.fields{font-size:11px}#quantum{margin:6px 0 0;width:100%}.block{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#chip{animation:none}}
+
+#track:has(.block:nth-child(200)) .block{box-shadow:none}

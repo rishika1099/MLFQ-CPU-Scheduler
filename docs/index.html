@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLFQ CPU Scheduler</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>
+  <div><h1 aria-label="MLFQ CPU Scheduler"></h1>
+  <p>Multilevel Feedback Queue Simulator</p></div>
+  <a href="https://github.com/rishika1099/MLFQ-CPU-Scheduler">&lt;/&gt; GitHub ↗</a>
+</header>
+<nav>
+  <select id="caseList" aria-label="Workload"><option>Arcade demo</option></select>
+  <button id="edit">✎ Edit processes</button>
+  <span id="quantum"></span>
+</nav>
+<section>
+  <div class="row"><h2>CPU Timeline</h2><output id="clock"></output></div>
+  <div id="track"></div>
+  <input type="range" min="0" value="0" id="seek" aria-label="Simulation time">
+  <div class="controls">
+    <button id="play">▶ Play</button><button id="step">▶| Step</button><button id="reset">↺ Reset</button>
+    <select id="speed" aria-label="Playback speed"><option value=".5">0.5x</option><option selected>1x</option><option>2x</option><option>4x</option><option>16x</option><option>128x</option></select>
+  </div>
+  <div id="why" role="status"></div>
+</section>
+<div class="machine">
+  <section id="cpu"><h2>On CPU</h2><div id="chip"></div><strong id="running"></strong></section>
+  <section id="queues">
+    <div><h2>Level 1 <small>Preemptive priority</small></h2><div class="lane" id="high"></div></div>
+    <div><h2>Level 2 <small>Round robin</small></h2><div class="lane" id="low"></div></div>
+  </section>
+</div>
+<section>
+  <div class="row"><h2>Processes</h2><span id="score"></span></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Process<th>Status<th>Arrival<th>Burst<th>Priority<th>Completion<th>Turnaround<th>Waiting</thead>
+    <tbody id="results"></tbody>
+  </table></div>
+  <p id="averages"></p>
+</section>
+<footer>Lower numbers mean higher priority. Level 2 always finishes its slice.</footer>
+</main>
+<dialog>
+<form>
+<h2>Edit processes</h2>
+<p>Lower numbers run first. Editing restarts the clock.</p>
+<label>Quantum <input id="q" type="number" min="1" max="5000" required></label>
+<div class="fields"><span>Name</span><span>Arrival</span><span>Burst</span><span>Priority</span></div>
+<div id="inputs"></div>
+<button type="button" id="add">+ Add process</button>
+<p id="error" role="alert"></p>
+<div class="row"><button id="cancel" type="button">Cancel</button><button id="apply">Apply</button></div>
+</form>
+</dialog>
+<script src="presets.js"></script>
+<script src="scheduler.js"></script>
+<script src="app.js"></script>
+</html>
